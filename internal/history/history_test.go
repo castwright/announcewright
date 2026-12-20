@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/castwright/announcer/internal/platform"
-	"github.com/castwright/announcer/internal/send"
+	"github.com/castwright/announcewright/internal/platform"
+	"github.com/castwright/announcewright/internal/send"
 )
 
 func TestHistory(t *testing.T) {

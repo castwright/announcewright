@@ -2,7 +2,7 @@
 
 package main
 
-// Castwright plugin mode: announcer as the engine's plugin "announcer". It
+// Castwright plugin mode: announcewright as the engine's plugin "announcewright". It
 // serves the dock and /healthz, follows the engine's live state and stream
 // info, and answers announce.send and announce.retry. It never posts by
 // itself: going live gets the dock ready, and a person taps it (or a Stream
@@ -25,10 +25,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/castwright/announcer/internal/castwright"
-	"github.com/castwright/announcer/internal/history"
-	"github.com/castwright/announcer/internal/platform"
-	"github.com/castwright/announcer/internal/send"
+	"github.com/castwright/announcewright/internal/castwright"
+	"github.com/castwright/announcewright/internal/history"
+	"github.com/castwright/announcewright/internal/platform"
+	"github.com/castwright/announcewright/internal/send"
 )
 
 const castwrightBuilt = true
@@ -60,12 +60,12 @@ type pluginHost struct {
 }
 
 func cmdPlugin(ctx context.Context, env *Env, args []string) error {
-	fs := flag.NewFlagSet("announcer --castwright", flag.ContinueOnError)
+	fs := flag.NewFlagSet("announcewright --castwright", flag.ContinueOnError)
 	fs.SetOutput(env.Stderr)
 	var f castwright.Flags
 	fs.BoolVar(&f.On, "castwright", false, "run as a Castwright plugin")
 	fs.StringVar(&f.API, "castwright-api", "", "the engine's address (default "+castwright.DefaultAPI+")")
-	fs.StringVar(&f.TokenFile, "castwright-token-file", "", "the file holding the token the plugin manager made for announcer")
+	fs.StringVar(&f.TokenFile, "castwright-token-file", "", "the file holding the token the plugin manager made for announcewright")
 	addr := fs.String("addr", "127.0.0.1:0", "where to serve the dock (loopback only; default any free port)")
 	if err := fs.Parse(args); err != nil {
 		return err
@@ -110,13 +110,13 @@ func cmdPlugin(ctx context.Context, env *Env, args []string) error {
 	h.engine = adapter
 	h.mu.Unlock()
 	if _, err := load(env); err != nil {
-		say("announcer: " + err.Error() + " (the dock says so until it's fixed)")
+		say("announcewright: " + err.Error() + " (the dock says so until it's fixed)")
 	}
 	// A managed plugin's output goes to the engine's log: no token there.
 	if settings.Mode == castwright.Managed {
-		fmt.Fprintf(env.Stdout, "announcer: Castwright plugin (managed); dock at %s/dock\n", base)
+		fmt.Fprintf(env.Stdout, "announcewright: Castwright plugin (managed); dock at %s/dock\n", base)
 	} else {
-		fmt.Fprintf(env.Stdout, "announcer: Castwright plugin (attached); dock at %s/dock, full page at %s/?t=%s\n", base, base, h.ws.token)
+		fmt.Fprintf(env.Stdout, "announcewright: Castwright plugin (attached); dock at %s/dock, full page at %s/?t=%s\n", base, base, h.ws.token)
 	}
 	err = serveUntil(ctx, ln, h.ws.routes())
 	cancel()
@@ -128,7 +128,7 @@ func cmdPlugin(ctx context.Context, env *Env, args []string) error {
 	select {
 	case <-finished:
 	case <-time.After(1500 * time.Millisecond):
-		fmt.Fprintln(env.Stderr, "announcer: stopped with a send still going out; `announcer history` shows how far it got.")
+		fmt.Fprintln(env.Stderr, "announcewright: stopped with a send still going out; `announcewright history` shows how far it got.")
 	}
 	return err
 }
@@ -157,7 +157,7 @@ func (h *pluginHost) Stream(s castwright.Stream) {
 	h.stream = s
 	h.mu.Unlock()
 	if s.Live && s.Since != was.Since && s.Since != h.loadState().AnnouncedSince {
-		fmt.Fprintln(h.env.Stderr, "announcer: live; the dock is ready to announce it.")
+		fmt.Fprintln(h.env.Stderr, "announcewright: live; the dock is ready to announce it.")
 	}
 }
 
@@ -251,7 +251,7 @@ func (h *pluginHost) announce(req announceRequest, wait bool) (*announced, *cast
 	h.reread(0)
 	l, err := load(h.env)
 	if err != nil {
-		return nil, errf(503, "announcer can't send: %v", err)
+		return nil, errf(503, "announcewright can't send: %v", err)
 	}
 	h.mu.Lock()
 	s, connected := h.stream, h.connected
@@ -315,7 +315,7 @@ func (h *pluginHost) announce(req announceRequest, wait bool) (*announced, *cast
 		st.SendID = p.ID
 	}
 	if err := h.saveState(st); err != nil {
-		fmt.Fprintln(h.env.Stderr, "announcer: couldn't remember the announcement:", err)
+		fmt.Fprintln(h.env.Stderr, "announcewright: couldn't remember the announcement:", err)
 	}
 	h.deliver(l, log, p.Drafts, wait)
 	return out, nil
@@ -331,7 +331,7 @@ func (h *pluginHost) deliver(l *loaded, log *history.Log, drafts []platform.Draf
 		defer h.ws.sendMu.Unlock()
 		send.Run(context.Background(), drafts, l.adapters, func(d platform.Draft, r platform.Result) {
 			_ = log.Result(d, r)
-			fmt.Fprintf(h.env.Stderr, "announcer: %s %s\n", d.Target, r.State)
+			fmt.Fprintf(h.env.Stderr, "announcewright: %s %s\n", d.Target, r.State)
 		})
 	}()
 	if wait {
@@ -348,7 +348,7 @@ type retryRequest struct {
 func (h *pluginHost) retry(req retryRequest) (any, *castwright.Error) {
 	l, err := load(h.env)
 	if err != nil {
-		return nil, errf(503, "announcer can't send: %v", err)
+		return nil, errf(503, "announcewright can't send: %v", err)
 	}
 	// Locked before reading history: a send still going out has results
 	// still to come.

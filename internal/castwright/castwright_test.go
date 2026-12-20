@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/castwright/announcer/internal/castwright/castwrighttest"
+	"github.com/castwright/announcewright/internal/castwright/castwrighttest"
 )
 
 func env(m map[string]string) func(string) string { return func(k string) string { return m[k] } }
@@ -119,7 +119,7 @@ func TestHelloWithLessGranted(t *testing.T) {
 	mu.Lock()
 	joined := strings.Join(logs, "\n")
 	mu.Unlock()
-	if !strings.Contains(joined, "grant announcer") {
+	if !strings.Contains(joined, "grant announcewright") {
 		t.Errorf("logs: %s", joined)
 	}
 	deadline := time.Now().Add(5 * time.Second)

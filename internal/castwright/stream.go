@@ -6,8 +6,8 @@ import (
 	"strconv"
 )
 
-// Stream is what announcer knows of the engine's stream: whether it's live
-// and since when, the stream type, and the title and category. Announcer
+// Stream is what announcewright knows of the engine's stream: whether it's live
+// and since when, the stream type, and the title and category. Announcewright
 // only reads these. The engine owns the title, category and tags (plugin API
 // §12).
 type Stream struct {

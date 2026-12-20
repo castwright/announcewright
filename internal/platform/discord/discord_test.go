@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/castwright/announcer/internal/config"
-	"github.com/castwright/announcer/internal/platform"
-	"github.com/castwright/announcer/internal/secrets"
+	"github.com/castwright/announcewright/internal/config"
+	"github.com/castwright/announcewright/internal/platform"
+	"github.com/castwright/announcewright/internal/secrets"
 )
 
 // fakeDiscord serves one webhook, the way Discord answers.

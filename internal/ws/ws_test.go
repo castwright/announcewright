@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/castwright/announcer/internal/ws/wstest"
+	"github.com/castwright/announcewright/internal/ws/wstest"
 )
 
 const wait = 2 * time.Second

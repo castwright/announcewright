@@ -33,7 +33,7 @@ jobs:
       # Castwright mode left out: the build still works without it.
       - run: go vet -tags nocastwright ./...
       - run: go test -race -tags nocastwright ./...
-      # Known vulnerabilities in the code announcer calls, its own and the Go
+      # Known vulnerabilities in the code announcewright calls, its own and the Go
       # standard library's. A new advisory fails here until Go is updated.
       - name: govulncheck
         run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
@@ -120,7 +120,7 @@ jobs:
       - name: Build
         env:
           CGO_ENABLED: "0"
-        run: go build -trimpath -ldflags "-s -w" -o "$RUNNER_TEMP/announcer" .
+        run: go build -trimpath -ldflags "-s -w" -o "$RUNNER_TEMP/announcewright" .
       - name: Throwaway identity
         run: |
           d="$RUNNER_TEMP/id"; mkdir -p "$d"; cd "$d"
@@ -130,7 +130,7 @@ jobs:
           prompt = no
           x509_extensions = ext
           [dn]
-          CN = Developer ID Application: announcer CI (TEST000000)
+          CN = Developer ID Application: announcewright CI (TEST000000)
           [ext]
           basicConstraints = critical, CA:false
           keyUsage = critical, digitalSignature
@@ -146,8 +146,8 @@ jobs:
             echo "MACOS_CERT_PASSWORD=$pass"
           } >> "$GITHUB_ENV"
       - name: Sign (release.yml's script)
-        run: .github/scripts/macos-sign.sh "$RUNNER_TEMP/announcer"
+        run: .github/scripts/macos-sign.sh "$RUNNER_TEMP/announcewright"
       - name: The signed binary runs
         run: |
-          test "$("$RUNNER_TEMP/announcer" --version)" = dev
-          codesign -dv "$RUNNER_TEMP/announcer" 2>&1 | grep -E 'Authority|Timestamp|flags'
+          test "$("$RUNNER_TEMP/announcewright" --version)" = dev
+          codesign -dv "$RUNNER_TEMP/announcewright" 2>&1 | grep -E 'Authority|Timestamp|flags'

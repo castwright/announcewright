@@ -14,10 +14,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/castwright/announcer/internal/platform"
-	"github.com/castwright/announcer/internal/platform/bluesky"
-	"github.com/castwright/announcer/internal/platform/discord"
-	"github.com/castwright/announcer/internal/secrets"
+	"github.com/castwright/announcewright/internal/platform"
+	"github.com/castwright/announcewright/internal/platform/bluesky"
+	"github.com/castwright/announcewright/internal/platform/discord"
+	"github.com/castwright/announcewright/internal/secrets"
 )
 
 // fakeHook is a Discord webhook that fails while broken is set.
@@ -108,7 +108,7 @@ body = "Live on the bench: {title} {url}"
 func TestCLIEndToEnd(t *testing.T) {
 	h := newHarness(t)
 
-	if code, _, errs := h.run("", "targets"); code != exitError || !strings.Contains(errs, "announcer init") {
+	if code, _, errs := h.run("", "targets"); code != exitError || !strings.Contains(errs, "announcewright init") {
 		t.Fatalf("no config: %d %q", code, errs)
 	}
 	if code, out, _ := h.run("", "init"); code != exitOK || !strings.Contains(out, "Wrote") {
@@ -154,7 +154,7 @@ func TestCLIEndToEnd(t *testing.T) {
 	// one target broken: partial, and retry sends only that one
 	h.hookB.broken = true
 	code, out, _ = h.run("", "send", "-y", "--var", "title=Fixing a G11")
-	if code != exitPartial || !strings.Contains(out, "✗ discord-two") || !strings.Contains(out, "announcer retry 20261208T183000Z-") {
+	if code != exitPartial || !strings.Contains(out, "✗ discord-two") || !strings.Contains(out, "announcewright retry 20261208T183000Z-") {
 		t.Fatalf("send: %d\n%s", code, out)
 	}
 	if strings.Contains(out, "/api/webhooks/2/b") {
@@ -207,7 +207,7 @@ func TestCLIUsage(t *testing.T) {
 	if code, _, _ := h.run(""); code != exitError {
 		t.Error("no args should be an error")
 	}
-	if code, out, _ := h.run("", "help"); code != exitOK || !strings.Contains(out, "announcer send") {
+	if code, out, _ := h.run("", "help"); code != exitOK || !strings.Contains(out, "announcewright send") {
 		t.Errorf("help: %s", out)
 	}
 	if code, out, _ := h.run("", "version"); code != exitOK || strings.TrimSpace(out) != "dev" {

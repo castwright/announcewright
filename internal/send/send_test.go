@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/castwright/announcer/internal/config"
-	"github.com/castwright/announcer/internal/platform"
+	"github.com/castwright/announcewright/internal/config"
+	"github.com/castwright/announcewright/internal/platform"
 )
 
 // fake is an adapter whose sends end however the test says.

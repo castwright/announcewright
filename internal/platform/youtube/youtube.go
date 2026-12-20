@@ -27,15 +27,15 @@ import (
 	"sync"
 	"time"
 
-	"github.com/castwright/announcer/internal/platform"
-	"github.com/castwright/announcer/internal/secrets"
-	"github.com/castwright/announcer/internal/textcount"
+	"github.com/castwright/announcewright/internal/platform"
+	"github.com/castwright/announcewright/internal/secrets"
+	"github.com/castwright/announcewright/internal/textcount"
 )
 
 // MaxMessage is YouTube live chat's limit.
 const MaxMessage = 200
 
-// Scope lets announcer post in live chat (and read which broadcast is live).
+// Scope lets announcewright post in live chat (and read which broadcast is live).
 const Scope = "https://www.googleapis.com/auth/youtube"
 
 // Kind registers YouTube.
@@ -103,7 +103,7 @@ func (a *Adapter) load() (stored, error) {
 	}
 	var s stored
 	if json.Unmarshal([]byte(raw), &s) != nil || s.Refresh == "" {
-		return stored{}, fmt.Errorf("the keyring entry for %s is damaged: run `announcer login %s` again", a.deps.ID, a.deps.ID)
+		return stored{}, fmt.Errorf("the keyring entry for %s is damaged: run `announcewright login %s` again", a.deps.ID, a.deps.ID)
 	}
 	return s, nil
 }
@@ -219,7 +219,7 @@ func (a *Adapter) fresh(ctx context.Context, force bool) (stored, error) {
 	if err != nil {
 		var he *platform.HTTPError
 		if errors.As(err, &he) && strings.HasPrefix(he.Message, "invalid_grant") {
-			return s, fmt.Errorf("Google refused the stored sign-in (%s): run `announcer login %s` again. If the OAuth app is in Testing, sign-ins last 7 days", he.Message, a.deps.ID)
+			return s, fmt.Errorf("Google refused the stored sign-in (%s): run `announcewright login %s` again. If the OAuth app is in Testing, sign-ins last 7 days", he.Message, a.deps.ID)
 		}
 		return s, err
 	}
@@ -343,7 +343,7 @@ func (a *Adapter) Check(ctx context.Context) platform.Health {
 
 // Login needs the browser: see LoginInteractive.
 func (a *Adapter) Login(context.Context, string) (platform.Health, error) {
-	return platform.Health{}, errors.New("YouTube signs in through the browser: run `announcer login` on this computer")
+	return platform.Health{}, errors.New("YouTube signs in through the browser: run `announcewright login` on this computer")
 }
 
 func randomString(n int) string {
@@ -376,7 +376,7 @@ func (a *Adapter) LoginInteractive(ctx context.Context, clientSecret string, sho
 		}
 		q := r.URL.Query()
 		if q.Get("state") != state {
-			http.Error(w, "This sign-in link isn't the one announcer is waiting for.", http.StatusBadRequest)
+			http.Error(w, "This sign-in link isn't the one Announcewright is waiting for.", http.StatusBadRequest)
 			return
 		}
 		a := answer{code: q.Get("code"), err: q.Get("error")}
@@ -384,7 +384,7 @@ func (a *Adapter) LoginInteractive(ctx context.Context, clientSecret string, sho
 		if a.code == "" {
 			fmt.Fprintf(w, "<p>Sign-in didn't finish: %s. You can close this tab.</p>", html.EscapeString(a.err))
 		} else {
-			io.WriteString(w, "<p>Signed in. You can close this tab and go back to announcer.</p>")
+			io.WriteString(w, "<p>Signed in. You can close this tab and go back to Announcewright.</p>")
 		}
 		select {
 		case got <- a:
@@ -428,7 +428,7 @@ func (a *Adapter) LoginInteractive(ctx context.Context, clientSecret string, sho
 		return platform.Health{}, fmt.Errorf("trading the code for a token: %w", err)
 	}
 	if t.Refresh == "" {
-		return platform.Health{}, errors.New("Google sent no refresh token; remove announcer's access at myaccount.google.com/permissions and log in again")
+		return platform.Health{}, errors.New("Google sent no refresh token; remove announcewright's access at myaccount.google.com/permissions and log in again")
 	}
 	var ch struct {
 		Items []struct {

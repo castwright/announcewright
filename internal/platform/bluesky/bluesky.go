@@ -26,9 +26,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/castwright/announcer/internal/platform"
-	"github.com/castwright/announcer/internal/secrets"
-	"github.com/castwright/announcer/internal/textcount"
+	"github.com/castwright/announcewright/internal/platform"
+	"github.com/castwright/announcewright/internal/secrets"
+	"github.com/castwright/announcewright/internal/textcount"
 )
 
 // Limits from the app.bsky.feed.post lexicon.
@@ -41,7 +41,7 @@ const (
 )
 
 // UserAgent is sent when fetching a link's page for its card.
-var UserAgent = "announcer (+https://github.com/castwright/announcer)"
+var UserAgent = "announcewright (+https://github.com/castwright/announcewright)"
 
 // Kind registers Bluesky.
 var Kind = platform.Kind{
@@ -95,7 +95,7 @@ func (a *Adapter) load() (stored, error) {
 	}
 	var s stored
 	if json.Unmarshal([]byte(raw), &s) != nil || s.Password == "" {
-		return stored{}, fmt.Errorf("the keyring entry for %s is damaged: run `announcer login %s` again", a.deps.ID, a.deps.ID)
+		return stored{}, fmt.Errorf("the keyring entry for %s is damaged: run `announcewright login %s` again", a.deps.ID, a.deps.ID)
 	}
 	return s, nil
 }

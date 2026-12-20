@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>announcer</title>
+<title>Announcewright</title>
 <style>
   :root {
     color-scheme: light dark;
@@ -56,7 +56,7 @@
 </head>
 <body>
 <main>
-  <h1>announcer</h1>
+  <h1>Announcewright</h1>
   <p class="sub">One go-live line, every platform. Nothing goes out until you press Send.</p>
 
   <h2>Compose</h2>
@@ -109,7 +109,7 @@ const el = (tag, attrs = {}, ...kids) => {
 };
 
 async function api(path, body) {
-  const opts = { headers: { "X-Announcer": "1" } };
+  const opts = { headers: { "X-Announcewright": "1" } };
   if (body !== undefined) {
     opts.method = "POST";
     opts.headers["Content-Type"] = "application/json";

@@ -2,11 +2,11 @@
 // Instagram professional account. One Meta app at developers.facebook.com
 // covers all three, with the Threads, Instagram and Pages use cases.
 //
-// Sign-in is OAuth with a redirect Meta insists is https. announcer doesn't
+// Sign-in is OAuth with a redirect Meta insists is https. announcewright doesn't
 // serve https, so the browser ends on https://localhost:7467/callback/meta,
 // a page that doesn't load, and the person pastes that address back. The
 // code in it is single-use and lasts minutes; the state in it has to match
-// the one announcer sent.
+// the one announcewright sent.
 //
 // Tokens go in the keyring with the app secret, never in config. Threads
 // tokens last 60 days and are refreshed as they age. A Page token taken
@@ -30,21 +30,21 @@ import (
 	"sync"
 	"time"
 
-	"github.com/castwright/announcer/internal/platform"
-	"github.com/castwright/announcer/internal/secrets"
-	"github.com/castwright/announcer/internal/textcount"
+	"github.com/castwright/announcewright/internal/platform"
+	"github.com/castwright/announcewright/internal/secrets"
+	"github.com/castwright/announcewright/internal/textcount"
 )
 
-// DefaultVersion is the Graph API version announcer was built against.
+// DefaultVersion is the Graph API version announcewright was built against.
 // A target's api_version overrides it.
 const DefaultVersion = "v27.0"
 
-// BounceRedirect is the redirect URI announcer uses unless a target says
-// otherwise. Meta only redirects to https, and announcer doesn't serve
+// BounceRedirect is the redirect URI announcewright uses unless a target says
+// otherwise. Meta only redirects to https, and announcewright doesn't serve
 // https, so this static page (docs/meta-callback.html, on GitHub Pages)
 // forwards the browser to http://127.0.0.1:<port>/callback/meta, where
-// `announcer login` is listening. The port rides in the state.
-const BounceRedirect = "https://castwright.github.io/announcer/meta-callback.html"
+// `announcewright login` is listening. The port rides in the state.
+const BounceRedirect = "https://castwright.github.io/announcewright/meta-callback.html"
 
 // PasteRedirect is the fallback for a browser on another computer: nothing
 // loads there, and the person pastes that page's address back.
@@ -162,7 +162,7 @@ func catch(ctx context.Context, ln net.Listener, state string) (string, error) {
 			return
 		}
 		if r.URL.Query().Get("state") != state {
-			http.Error(w, "This sign-in isn't the one announcer is waiting for.", http.StatusBadRequest)
+			http.Error(w, "This sign-in isn't the one Announcewright is waiting for.", http.StatusBadRequest)
 			return
 		}
 		code, err := codeFrom(r.URL.RawQuery, state)
@@ -171,7 +171,7 @@ func catch(ctx context.Context, ln net.Listener, state string) (string, error) {
 		if err != nil {
 			fmt.Fprintf(w, "<p>Sign-in didn't finish: %s. You can close this tab.</p>", html.EscapeString(err.Error()))
 		} else {
-			io.WriteString(w, "<p>Signed in. You can close this tab and go back to announcer.</p>")
+			io.WriteString(w, "<p>Signed in. You can close this tab and go back to Announcewright.</p>")
 		}
 		select {
 		case got <- answer{code, err}:
@@ -213,7 +213,7 @@ func (b *base) load(into any, ok func() bool) error {
 		return err
 	}
 	if json.Unmarshal([]byte(raw), into) != nil || !ok() {
-		return fmt.Errorf("the keyring entry for %s is damaged: run `announcer login %s` again", b.deps.ID, b.deps.ID)
+		return fmt.Errorf("the keyring entry for %s is damaged: run `announcewright login %s` again", b.deps.ID, b.deps.ID)
 	}
 	return nil
 }
@@ -290,7 +290,7 @@ func empty(d platform.Draft) []platform.Problem {
 }
 
 func browserOnly(name string) error {
-	return fmt.Errorf("%s signs in through the browser: run `announcer login` on this computer", name)
+	return fmt.Errorf("%s signs in through the browser: run `announcewright login` on this computer", name)
 }
 
 // days is how long until t, in whole days, for a person.

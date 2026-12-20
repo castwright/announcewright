@@ -8,7 +8,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/castwright/announcer/internal/platform"
+	"github.com/castwright/announcewright/internal/platform"
 )
 
 // pageLogin is the Facebook Login for Business flow that Facebook and
@@ -67,7 +67,7 @@ func (p *pageLogin) KeptSecret() string {
 
 func (p *pageLogin) gone(err error) error {
 	if signInGone(err) {
-		return fmt.Errorf("Facebook refused the stored Page token (%w): run `announcer login %s` again", err, p.deps.ID)
+		return fmt.Errorf("Facebook refused the stored Page token (%w): run `announcewright login %s` again", err, p.deps.ID)
 	}
 	return err
 }

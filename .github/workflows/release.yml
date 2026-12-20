@@ -64,14 +64,14 @@ jobs:
           GOARCH: ${{ matrix.goarch }}
         run: |
           ver="${TAG#v}"
-          name="announcer_${ver}_${GOOS}_${GOARCH}"
-          bin=announcer
-          [ "$GOOS" = windows ] && bin=announcer.exe
+          name="announcewright_${ver}_${GOOS}_${GOARCH}"
+          bin=announcewright
+          [ "$GOOS" = windows ] && bin=announcewright.exe
           mkdir -p "dist/$name"
           go build -trimpath -ldflags "-s -w -X main.version=${ver}" -o "dist/$name/$bin" .
           cp LICENSE README.md "dist/$name/"
           # The Castwright plugin manifest and schemas, stamped with this version:
-          # the unpacked folder, renamed announcer, is the plugin's folder.
+          # the unpacked folder, renamed announcewright, is the plugin's folder.
           cp -R castwright/. "dist/$name/"
           sed -i.bak "s/^version = \".*\"$/version = \"${ver}\"/" "dist/$name/castwright-plugin.toml"
           rm "dist/$name/castwright-plugin.toml.bak"
@@ -147,12 +147,12 @@ jobs:
           GOARCH: ${{ matrix.goarch }}
         run: |
           ver="${TAG#v}"
-          name="announcer_${ver}_darwin_${GOARCH}"
+          name="announcewright_${ver}_darwin_${GOARCH}"
           mkdir -p "dist/$name"
-          go build -trimpath -ldflags "-s -w -X main.version=${ver}" -o "dist/$name/announcer" .
+          go build -trimpath -ldflags "-s -w -X main.version=${ver}" -o "dist/$name/announcewright" .
           cp LICENSE README.md "dist/$name/"
           # The Castwright plugin manifest and schemas, stamped with this version:
-          # the unpacked folder, renamed announcer, is the plugin's folder.
+          # the unpacked folder, renamed announcewright, is the plugin's folder.
           cp -R castwright/. "dist/$name/"
           sed -i.bak "s/^version = \".*\"$/version = \"${ver}\"/" "dist/$name/castwright-plugin.toml"
           rm "dist/$name/castwright-plugin.toml.bak"
@@ -163,7 +163,7 @@ jobs:
         env:
           MACOS_CERT_P12: ${{ secrets.MACOS_CERT_P12 }}
           MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
-        run: .github/scripts/macos-sign.sh "dist/$NAME/announcer"
+        run: .github/scripts/macos-sign.sh "dist/$NAME/announcewright"
       - name: Notarize
         if: env.SIGN == 'true'
         env:
@@ -176,7 +176,7 @@ jobs:
           printf '%s' "$APPLE_API_KEY" | base64 --decode > "$key"
           # a bare binary can't be stapled; Gatekeeper looks the ticket up
           # online the first time it runs
-          ditto -c -k --keepParent "dist/$NAME/announcer" "$RUNNER_TEMP/notarize.zip"
+          ditto -c -k --keepParent "dist/$NAME/announcewright" "$RUNNER_TEMP/notarize.zip"
           # notarytool exits non-zero on a rejected submission; carry on so
           # the reason gets printed, and let the status decide
           out="$(xcrun notarytool submit "$RUNNER_TEMP/notarize.zip" --key "$key" --key-id "$APPLE_API_KEY_ID" \
@@ -218,7 +218,7 @@ jobs:
           merge-multiple: true
       - name: Checksums
         working-directory: dist
-        run: sha256sum announcer_* > SHA256SUMS && cat SHA256SUMS
+        run: sha256sum announcewright_* > SHA256SUMS && cat SHA256SUMS
       - name: Upload to the release
         env:
           GH_TOKEN: ${{ github.token }}

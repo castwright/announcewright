@@ -1,4 +1,4 @@
-// Package config reads announcer's config.toml: the targets, the variables
+// Package config reads announcewright's config.toml: the targets, the variables
 // and the templates. It never holds a secret. Webhook URLs, app passwords and
 // tokens live in the OS keyring (package secrets), keyed by target id.
 package config
@@ -16,7 +16,7 @@ import (
 
 	"github.com/BurntSushi/toml"
 
-	"github.com/castwright/announcer/internal/template"
+	"github.com/castwright/announcewright/internal/template"
 )
 
 // Config is config.toml.
@@ -53,8 +53,8 @@ type Target struct {
 	ConfigID    string `toml:"config_id"`    // facebook, instagram: the Facebook Login for Business configuration
 	Page        string `toml:"page"`         // facebook, instagram: the Page's name or id, when you manage more than one
 	ImageURL    string `toml:"image_url"`    // instagram: the picture to post; {vars} work here
-	APIVersion  string `toml:"api_version"`  // Graph API version; defaults to the one announcer was built for
-	RedirectURI string `toml:"redirect_uri"` // must match the app's; defaults to announcer's bounce page
+	APIVersion  string `toml:"api_version"`  // Graph API version; defaults to the one announcewright was built for
+	RedirectURI string `toml:"redirect_uri"` // must match the app's; defaults to announcewright's bounce page
 
 	// bluesky
 	Handle string   `toml:"handle"` // e.g. iammrcupp.bsky.social
@@ -83,17 +83,40 @@ const FileName = "config.toml"
 // ErrNoConfig is Load's answer when there's no config file yet.
 var ErrNoConfig = errors.New("no config file")
 
-// Dir is where config.toml and history.jsonl live: $ANNOUNCER_CONFIG_DIR, or
-// "announcer" in the OS's config folder.
+// Dir is where config.toml and history.jsonl live: $ANNOUNCEWRIGHT_CONFIG_DIR, or
+// "announcewright" in the OS's config folder.
+//
+// Announcewright was announcer until 0.7. When only announcer's folder is
+// there, Dir moves it to the new name and leaves a link behind, so an older
+// announcer still finds its config.
 func Dir() (string, error) {
-	if d := os.Getenv("ANNOUNCER_CONFIG_DIR"); d != "" {
-		return d, nil
+	for _, env := range []string{"ANNOUNCEWRIGHT_CONFIG_DIR", "ANNOUNCER_CONFIG_DIR"} {
+		if d := os.Getenv(env); d != "" {
+			return d, nil
+		}
 	}
 	base, err := os.UserConfigDir()
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(base, "announcer"), nil
+	return adoptLegacy(filepath.Join(base, "announcewright"), filepath.Join(base, "announcer")), nil
+}
+
+// adoptLegacy returns dir, first moving legacy there when only legacy exists.
+// If the move fails, it returns legacy: the config is still found.
+func adoptLegacy(dir, legacy string) string {
+	if _, err := os.Lstat(dir); !errors.Is(err, fs.ErrNotExist) {
+		return dir
+	}
+	fi, err := os.Lstat(legacy)
+	if err != nil || !fi.IsDir() {
+		return dir
+	}
+	if err := os.Rename(legacy, dir); err != nil {
+		return legacy
+	}
+	_ = os.Symlink(dir, legacy) // best effort: Windows may refuse, and that's fine
+	return dir
 }
 
 // Load reads and checks config.toml in dir. kinds are the platform kinds this
@@ -292,9 +315,9 @@ func (c *Config) Recipients(t Template, asked []string) ([]string, error) {
 	return out, nil
 }
 
-// Example is the config `announcer init` writes.
-const Example = `# announcer config. Secrets (webhook URLs, app passwords) are never kept here:
-# ` + "`announcer login <target>`" + ` puts them in your OS keyring.
+// Example is the config `announcewright init` writes.
+const Example = `# announcewright config. Secrets (webhook URLs, app passwords) are never kept here:
+# ` + "`announcewright login <target>`" + ` puts them in your OS keyring.
 
 default = "live"
 
@@ -323,7 +346,7 @@ handle = "yourname.bsky.social"
 # channel = "someone"    # another channel you moderate; defaults to your own
 
 # Meta: one app at developers.facebook.com with the Threads, Instagram and
-# Pages use cases, and https://castwright.github.io/announcer/meta-callback.html
+# Pages use cases, and https://castwright.github.io/announcewright/meta-callback.html
 # as its redirect.
 
 # [targets.threads]

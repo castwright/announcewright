@@ -1,10 +1,10 @@
-// Package castwright is announcer's optional Castwright plugin mode: it
-// connects to a Castwright engine as the plugin "announcer", says
+// Package castwright is announcewright's optional Castwright plugin mode: it
+// connects to a Castwright engine as the plugin "announcewright", says
 // plugin.hello, follows the engine's live state and stream info, and
 // answers the announce.* actions. It never posts on its own: a person taps
 // the dock or a Stream Deck key.
 //
-// It runs only when the engine starts announcer (CASTWRIGHT_API and
+// It runs only when the engine starts announcewright (CASTWRIGHT_API and
 // CASTWRIGHT_PLUGIN_TOKEN_FILE set) or --castwright asks for it. The
 // nocastwright build tag leaves it out of the binary.
 //
@@ -23,12 +23,12 @@ import (
 )
 
 // ID is the plugin id, the manifest's and the hello's.
-const ID = "announcer"
+const ID = "announcewright"
 
 // API is the plugin API major the adapter speaks.
 const API = "1"
 
-// DefaultAPI is where an attached announcer looks for the engine when
+// DefaultAPI is where an attached announcewright looks for the engine when
 // --castwright-api isn't given.
 const DefaultAPI = "http://127.0.0.1:4466"
 
@@ -74,7 +74,7 @@ func Resolve(getenv func(string) string, f Flags) (Settings, error) {
 	api, tokenFile := getenv("CASTWRIGHT_API"), getenv("CASTWRIGHT_PLUGIN_TOKEN_FILE")
 	if api != "" && tokenFile != "" {
 		if majors := getenv("CASTWRIGHT_PLUGIN_API"); majors != "" && !speaks(majors) {
-			return Settings{}, fmt.Errorf("the engine speaks plugin API %s; this announcer speaks %s", majors, API)
+			return Settings{}, fmt.Errorf("the engine speaks plugin API %s; this announcewright speaks %s", majors, API)
 		}
 		if err := checkAPI(api); err != nil {
 			return Settings{}, err
@@ -85,7 +85,7 @@ func Resolve(getenv func(string) string, f Flags) (Settings, error) {
 		return Settings{}, nil
 	}
 	if f.TokenFile == "" {
-		return Settings{}, errors.New("--castwright needs --castwright-token-file: the file holding the token the plugin manager made for announcer")
+		return Settings{}, errors.New("--castwright needs --castwright-token-file: the file holding the token the plugin manager made for announcewright")
 	}
 	api = f.API
 	if api == "" {

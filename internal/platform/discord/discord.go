@@ -15,9 +15,9 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/castwright/announcer/internal/platform"
-	"github.com/castwright/announcer/internal/secrets"
-	"github.com/castwright/announcer/internal/textcount"
+	"github.com/castwright/announcewright/internal/platform"
+	"github.com/castwright/announcewright/internal/secrets"
+	"github.com/castwright/announcewright/internal/textcount"
 )
 
 // MaxContent is a message's limit, in UTF-16 units like Discord's client.
@@ -85,7 +85,7 @@ func (a *Adapter) load() (stored, error) {
 	}
 	var s stored
 	if json.Unmarshal([]byte(raw), &s) != nil || s.URL == "" {
-		return stored{}, fmt.Errorf("the keyring entry for %s is damaged: run `announcer login %s` again", a.deps.ID, a.deps.ID)
+		return stored{}, fmt.Errorf("the keyring entry for %s is damaged: run `announcewright login %s` again", a.deps.ID, a.deps.ID)
 	}
 	return s, nil
 }

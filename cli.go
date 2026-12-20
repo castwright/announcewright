@@ -16,11 +16,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/castwright/announcer/internal/config"
-	"github.com/castwright/announcer/internal/history"
-	"github.com/castwright/announcer/internal/platform"
-	"github.com/castwright/announcer/internal/secrets"
-	"github.com/castwright/announcer/internal/send"
+	"github.com/castwright/announcewright/internal/config"
+	"github.com/castwright/announcewright/internal/history"
+	"github.com/castwright/announcewright/internal/platform"
+	"github.com/castwright/announcewright/internal/secrets"
+	"github.com/castwright/announcewright/internal/send"
 )
 
 // Env is everything run touches outside itself, so tests can swap it.
@@ -47,21 +47,21 @@ const (
 	exitPartial = 2 // some targets failed, are unknown, or were skipped
 )
 
-const usage = `announcer sends one go-live message to every platform at once.
+const usage = `announcewright sends one go-live message to every platform at once.
 
 Usage:
-  announcer init                      write an example config.toml
-  announcer targets                   list targets and whether each is ready
-  announcer login [--new-secret] <target>  sign a target in (webhook URL, app password, or the browser);
+  announcewright init                      write an example config.toml
+  announcewright targets                   list targets and whether each is ready
+  announcewright login [--new-secret] <target>  sign a target in (webhook URL, app password, or the browser);
                                       an app secret already stored for this app is reused
-  announcer logout <target>           forget it
-  announcer preview [flags]           show each target's message, without sending
-  announcer send [flags]              send it
-  announcer history [-n N]            list past sends
-  announcer retry [<send-id>|last]    send again to the targets that failed
-  announcer serve [--addr HOST:PORT]  the same, in a browser on this computer (default 127.0.0.1:7466)
-  announcer version
-  announcer --castwright [flags]      run as a Castwright plugin: the dock, and the announce.* actions
+  announcewright logout <target>           forget it
+  announcewright preview [flags]           show each target's message, without sending
+  announcewright send [flags]              send it
+  announcewright history [-n N]            list past sends
+  announcewright retry [<send-id>|last]    send again to the targets that failed
+  announcewright serve [--addr HOST:PORT]  the same, in a browser on this computer (default 127.0.0.1:7466)
+  announcewright version
+  announcewright --castwright [flags]      run as a Castwright plugin: the dock, and the announce.* actions
 
 Flags for preview and send:
   -t, --template NAME   the template (default: config's default)
@@ -116,12 +116,12 @@ func run(ctx context.Context, args []string, env *Env) int {
 	case "serve":
 		err = cmdServe(ctx, env, rest)
 	default:
-		fmt.Fprintf(env.Stderr, "announcer: no command %q\n\n", cmd)
+		fmt.Fprintf(env.Stderr, "announcewright: no command %q\n\n", cmd)
 		printUsage(env)
 		return exitError
 	}
 	if err != nil {
-		fmt.Fprintln(env.Stderr, "announcer:", platform.Redact(err.Error()))
+		fmt.Fprintln(env.Stderr, "announcewright:", platform.Redact(err.Error()))
 		return exitError
 	}
 	return code
@@ -156,7 +156,7 @@ func load(env *Env) (*loaded, error) {
 	}
 	cfg, err := config.Load(dir, kindNames(env))
 	if errors.Is(err, config.ErrNoConfig) {
-		return nil, fmt.Errorf("%w: run `announcer init` to write an example", err)
+		return nil, fmt.Errorf("%w: run `announcewright init` to write an example", err)
 	}
 	if err != nil {
 		return nil, err
@@ -187,7 +187,7 @@ func cmdInit(env *Env) error {
 	if err := os.WriteFile(path, []byte(config.Example), 0o600); err != nil {
 		return err
 	}
-	fmt.Fprintf(env.Stdout, "Wrote %s. Edit it, then `announcer login <target>` for each target.\n", path)
+	fmt.Fprintf(env.Stdout, "Wrote %s. Edit it, then `announcewright login <target>` for each target.\n", path)
 	return nil
 }
 
@@ -227,7 +227,7 @@ func cmdTargets(ctx context.Context, env *Env) error {
 	return nil
 }
 
-// keptSecret finds an app secret announcer already holds for id: its own,
+// keptSecret finds an app secret announcewright already holds for id: its own,
 // else one from another target of the same kind of app (same client_id).
 func keptSecret(l *loaded, id string) (secret, from string) {
 	t := l.cfg.Targets[id]
@@ -547,7 +547,7 @@ func deliver(ctx context.Context, env *Env, l *loaded, log *history.Log, id stri
 		printResult(env, d, r)
 	})
 	if histErr != nil {
-		fmt.Fprintln(env.Stderr, "announcer: couldn't write history:", histErr)
+		fmt.Fprintln(env.Stderr, "announcewright: couldn't write history:", histErr)
 	}
 	code := exitOK
 	var retry []string
@@ -563,7 +563,7 @@ func deliver(ctx context.Context, env *Env, l *loaded, log *history.Log, id stri
 	}
 	fmt.Fprintf(env.Stdout, "\nSend %s.", id)
 	if len(retry) > 0 {
-		fmt.Fprintf(env.Stdout, " Not sent: %s. `announcer retry %s` tries again.", strings.Join(retry, ", "), id)
+		fmt.Fprintf(env.Stdout, " Not sent: %s. `announcewright retry %s` tries again.", strings.Join(retry, ", "), id)
 	}
 	fmt.Fprintln(env.Stdout)
 	return code
@@ -659,7 +659,7 @@ func cmdRetry(ctx context.Context, env *Env, args []string) (int, error) {
 		kept = append(kept, d)
 	}
 	if len(gone) > 0 {
-		fmt.Fprintf(env.Stderr, "announcer: no longer in config, not retried: %s\n", strings.Join(gone, ", "))
+		fmt.Fprintf(env.Stderr, "announcewright: no longer in config, not retried: %s\n", strings.Join(gone, ", "))
 	}
 	if len(kept) == 0 {
 		msg := "Nothing to retry in " + s.Plan.ID + "."

@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/castwright/announcer/internal/config"
-	"github.com/castwright/announcer/internal/platform"
-	"github.com/castwright/announcer/internal/secrets"
+	"github.com/castwright/announcewright/internal/config"
+	"github.com/castwright/announcewright/internal/platform"
+	"github.com/castwright/announcewright/internal/secrets"
 )
 
 // fakeTwitch is id.twitch.tv and api.twitch.tv in one.
@@ -206,7 +206,7 @@ func TestRevokedSignInSaysLogInAgain(t *testing.T) {
 	f.revoked = true
 	c.t = c.t.Add(5 * time.Hour)
 	r := a.Send(context.Background(), platform.Draft{Text: "hi"})
-	if r.State != platform.Failed || !strings.Contains(r.Error, "announcer login twitch") {
+	if r.State != platform.Failed || !strings.Contains(r.Error, "announcewright login twitch") {
 		t.Errorf("send = %+v", r)
 	}
 }
