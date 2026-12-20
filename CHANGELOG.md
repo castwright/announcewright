@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.7.0](https://github.com/castwright/announcer/compare/v0.6.1...v0.7.0) (2026-12-20)
+
+
+### ⚠ BREAKING CHANGES
+
+* rename announcer to Announcewright, carrying config and sign-ins across
+
+### Features
+
+* rename announcer to Announcewright, carrying config and sign-ins across ([a3f4375](https://github.com/castwright/announcer/commit/a3f437584f715e153c943d485a51a43555bc0c2f))
+
 ## [0.6.1](https://github.com/castwright/announcer/compare/v0.6.0...v0.6.1) (2026-12-13)
 
 
