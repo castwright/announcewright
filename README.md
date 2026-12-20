@@ -88,7 +88,9 @@ covers all three:
 1. Create an app with the **Threads**, **Instagram** and **Pages** use cases.
    You're the only person using it, so it stays in development and needs no
    review.
-2. Threads: add `threads_basic` and `threads_content_publish`, add
+2. Threads: add `threads_basic`, `threads_content_publish` and
+   `threads_delete` (so a test or wrong post can be taken down through the
+   API), add
    `https://castwright.github.io/announcewright/meta-callback.html` as a redirect
    callback URL, and add
    your Threads profile as a Threads tester. Accept the invite in Threads
