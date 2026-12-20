@@ -120,12 +120,50 @@ func TestLoad(t *testing.T) {
 }
 
 func TestDirOverride(t *testing.T) {
-	t.Setenv("ANNOUNCER_CONFIG_DIR", "/x/y")
+	t.Setenv("ANNOUNCEWRIGHT_CONFIG_DIR", "/x/y")
 	if d, _ := Dir(); d != "/x/y" {
 		t.Errorf("Dir = %q", d)
 	}
+	t.Setenv("ANNOUNCEWRIGHT_CONFIG_DIR", "")
+	t.Setenv("ANNOUNCER_CONFIG_DIR", "/old/name")
+	if d, _ := Dir(); d != "/old/name" {
+		t.Errorf("announcer's variable: Dir = %q", d)
+	}
 	t.Setenv("ANNOUNCER_CONFIG_DIR", "")
-	if d, _ := Dir(); !strings.HasSuffix(d, "announcer") {
+	// Never the real config folder: Dir may move announcer's.
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
+	t.Setenv("AppData", filepath.Join(home, "AppData"))
+	if d, _ := Dir(); !strings.HasSuffix(d, "announcewright") || !strings.HasPrefix(d, home) {
 		t.Errorf("Dir = %q", d)
+	}
+}
+
+// announcer's config folder moves to the new name, with a link left behind.
+func TestAdoptLegacyDir(t *testing.T) {
+	base := t.TempDir()
+	dir, legacy := filepath.Join(base, "announcewright"), filepath.Join(base, "announcer")
+	if got := adoptLegacy(dir, legacy); got != dir {
+		t.Errorf("neither there: %q", got)
+	}
+	if err := os.MkdirAll(legacy, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(legacy, FileName), []byte("x"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if got := adoptLegacy(dir, legacy); got != dir {
+		t.Fatalf("moved: %q", got)
+	}
+	if b, err := os.ReadFile(filepath.Join(dir, FileName)); err != nil || string(b) != "x" {
+		t.Errorf("config didn't move: %q, %v", b, err)
+	}
+	if b, err := os.ReadFile(filepath.Join(legacy, FileName)); err != nil || string(b) != "x" {
+		t.Errorf("the old path should still reach it: %q, %v", b, err)
+	}
+	// Both there: the new one, untouched.
+	if got := adoptLegacy(dir, legacy); got != dir {
+		t.Errorf("second run: %q", got)
 	}
 }

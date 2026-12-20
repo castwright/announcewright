@@ -18,9 +18,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/castwright/announcer/internal/history"
-	"github.com/castwright/announcer/internal/platform"
-	"github.com/castwright/announcer/internal/send"
+	"github.com/castwright/announcewright/internal/history"
+	"github.com/castwright/announcewright/internal/platform"
+	"github.com/castwright/announcewright/internal/send"
 )
 
 //go:embed web/index.html
@@ -31,8 +31,8 @@ var indexHTML []byte
 // (so a page on another site can't send one without a CORS preflight, which
 // this server never answers) and a loopback Host (against DNS rebinding).
 const (
-	cookieName  = "announcer"
-	tokenHeader = "X-Announcer"
+	cookieName  = "announcewright"
+	tokenHeader = "X-Announcewright"
 )
 
 type webServer struct {
@@ -41,14 +41,14 @@ type webServer struct {
 	sendMu sync.Mutex // one send or retry at a time: a double click mustn't post twice
 
 	// Plugin mode (castwright_on.go) sets these.
-	headerToken bool                     // the token may come as X-Announcer-Token instead of the cookie
+	headerToken bool                     // the token may come as X-Announcewright-Token instead of the cookie
 	extraVars   func() map[string]string // the engine's variables; a request's own win
 	more        func(*http.ServeMux)     // more routes
 }
 
 // dockTokenHeader carries the token for pages that can't hold the cookie
 // (the dock, in a frame of another origin).
-const dockTokenHeader = "X-Announcer-Token"
+const dockTokenHeader = "X-Announcewright-Token"
 
 func newWebServer(env *Env) *webServer {
 	var b [16]byte
@@ -63,7 +63,7 @@ func loopbackAddr(addr string) error {
 		return err
 	}
 	if ip := net.ParseIP(host); host != "localhost" && (ip == nil || !ip.IsLoopback()) {
-		return fmt.Errorf("--addr %s isn't loopback: announcer only listens on this computer", addr)
+		return fmt.Errorf("--addr %s isn't loopback: announcewright only listens on this computer", addr)
 	}
 	return nil
 }
@@ -101,7 +101,7 @@ func cmdServe(ctx context.Context, env *Env, args []string) error {
 		return err
 	}
 	ws := newWebServer(env)
-	fmt.Fprintf(env.Stdout, "announcer is at http://%s/?t=%s\n(only this computer can reach it; Ctrl-C stops it)\n", ln.Addr(), ws.token)
+	fmt.Fprintf(env.Stdout, "announcewright is at http://%s/?t=%s\n(only this computer can reach it; Ctrl-C stops it)\n", ln.Addr(), ws.token)
 	return serveUntil(ctx, ln, ws.routes())
 }
 
@@ -165,7 +165,7 @@ func (ws *webServer) guard(next http.Handler) http.Handler {
 func (ws *webServer) index(w http.ResponseWriter, r *http.Request) {
 	if t := r.URL.Query().Get("t"); t != "" {
 		if subtle.ConstantTimeCompare([]byte(t), []byte(ws.token)) != 1 {
-			http.Error(w, "That link is from an older run of announcer serve. Use the one it printed this time.", http.StatusForbidden)
+			http.Error(w, "That link is from an older run of announcewright serve. Use the one it printed this time.", http.StatusForbidden)
 			return
 		}
 		http.SetCookie(w, &http.Cookie{Name: cookieName, Value: ws.token, Path: "/", HttpOnly: true, SameSite: http.SameSiteStrictMode})
@@ -173,7 +173,7 @@ func (ws *webServer) index(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !ws.authed(r) {
-		http.Error(w, "Open the link `announcer serve` printed.", http.StatusForbidden)
+		http.Error(w, "Open the link `announcewright serve` printed.", http.StatusForbidden)
 		return
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")

@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/castwright/announcer/internal/config"
-	"github.com/castwright/announcer/internal/platform"
-	"github.com/castwright/announcer/internal/secrets"
+	"github.com/castwright/announcewright/internal/config"
+	"github.com/castwright/announcewright/internal/platform"
+	"github.com/castwright/announcewright/internal/secrets"
 )
 
 // fakeMeta is threads.com, graph.threads.com, facebook.com and
@@ -428,7 +428,7 @@ func TestInstagram(t *testing.T) {
 }
 
 // TestCatch is the default sign-in: the bounce page sends the browser to the
-// port in the state, and announcer catches the code without a paste.
+// port in the state, and announcewright catches the code without a paste.
 func TestCatch(t *testing.T) {
 	ctx := context.Background()
 	f, srv := serve(t)

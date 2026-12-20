@@ -21,15 +21,15 @@ import (
 	"sync"
 	"time"
 
-	"github.com/castwright/announcer/internal/platform"
-	"github.com/castwright/announcer/internal/secrets"
-	"github.com/castwright/announcer/internal/textcount"
+	"github.com/castwright/announcewright/internal/platform"
+	"github.com/castwright/announcewright/internal/secrets"
+	"github.com/castwright/announcewright/internal/textcount"
 )
 
 // MaxMessage is a chat message's or an announcement's limit.
 const MaxMessage = 500
 
-// Scopes announcer asks for: announcements and plain chat messages.
+// Scopes announcewright asks for: announcements and plain chat messages.
 var Scopes = []string{"moderator:manage:announcements", "user:write:chat"}
 
 // Kind registers Twitch.
@@ -81,7 +81,7 @@ func (a *Adapter) load() (stored, error) {
 	}
 	var s stored
 	if json.Unmarshal([]byte(raw), &s) != nil || s.Refresh == "" {
-		return stored{}, fmt.Errorf("the keyring entry for %s is damaged: run `announcer login %s` again", a.deps.ID, a.deps.ID)
+		return stored{}, fmt.Errorf("the keyring entry for %s is damaged: run `announcewright login %s` again", a.deps.ID, a.deps.ID)
 	}
 	return s, nil
 }
@@ -184,7 +184,7 @@ func (a *Adapter) refresh(ctx context.Context, s stored) (stored, error) {
 	if err != nil {
 		var he *platform.HTTPError
 		if errors.As(err, &he) && (he.Status == http.StatusBadRequest || he.Status == http.StatusUnauthorized) {
-			return s, fmt.Errorf("Twitch refused the stored sign-in (%s): run `announcer login %s` again", he.Message, a.deps.ID)
+			return s, fmt.Errorf("Twitch refused the stored sign-in (%s): run `announcewright login %s` again", he.Message, a.deps.ID)
 		}
 		return s, err
 	}
@@ -337,7 +337,7 @@ func (a *Adapter) validate(ctx context.Context, token string) (validated, error)
 
 // Login isn't how Twitch signs in: it's a device code. See LoginInteractive.
 func (a *Adapter) Login(context.Context, string) (platform.Health, error) {
-	return platform.Health{}, errors.New("Twitch signs in through the browser: run `announcer login` on a terminal")
+	return platform.Health{}, errors.New("Twitch signs in through the browser: run `announcewright login` on a terminal")
 }
 
 // LoginInteractive runs Twitch's device code flow: show the code, wait for

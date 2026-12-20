@@ -1,5 +1,5 @@
 // Package history keeps every send in history.jsonl beside config.toml: the
-// drafts that went out and every attempt's result. It's what `announcer
+// drafts that went out and every attempt's result. It's what `announcewright
 // retry` works from after a restart. It never holds a secret: drafts are the
 // public text, and results hold post URLs and redacted errors.
 package history
@@ -15,8 +15,8 @@ import (
 	"sort"
 	"sync"
 
-	"github.com/castwright/announcer/internal/platform"
-	"github.com/castwright/announcer/internal/send"
+	"github.com/castwright/announcewright/internal/platform"
+	"github.com/castwright/announcewright/internal/send"
 )
 
 // FileName is the history file's name inside the config dir.

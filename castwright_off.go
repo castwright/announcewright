@@ -10,5 +10,5 @@ import (
 const castwrightBuilt = false
 
 func cmdPlugin(context.Context, *Env, []string) error {
-	return errors.New("this announcer was built without Castwright mode (the nocastwright tag)")
+	return errors.New("this announcewright was built without Castwright mode (the nocastwright tag)")
 }

@@ -13,9 +13,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/castwright/announcer/internal/config"
-	"github.com/castwright/announcer/internal/platform"
-	"github.com/castwright/announcer/internal/template"
+	"github.com/castwright/announcewright/internal/config"
+	"github.com/castwright/announcewright/internal/platform"
+	"github.com/castwright/announcewright/internal/template"
 )
 
 // Timeout is how long one target gets to answer.

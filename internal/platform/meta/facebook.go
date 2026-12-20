@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"net/url"
 
-	"github.com/castwright/announcer/internal/platform"
-	"github.com/castwright/announcer/internal/textcount"
+	"github.com/castwright/announcewright/internal/platform"
+	"github.com/castwright/announcewright/internal/textcount"
 )
 
 // FacebookMax is a generous cap on a Page post. Meta doesn't document one

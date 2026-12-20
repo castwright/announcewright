@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/castwright/announcer/internal/config"
-	"github.com/castwright/announcer/internal/secrets"
+	"github.com/castwright/announcewright/internal/config"
+	"github.com/castwright/announcewright/internal/secrets"
 )
 
 // Problem is something the preview has to show. An "error" blocks the send
@@ -145,13 +145,13 @@ type Deps struct {
 // Kind is one platform.
 type Kind struct {
 	Name string
-	// Prompt is what `announcer login` asks for.
+	// Prompt is what `announcewright login` asks for.
 	Prompt string
 	New    func(Deps) Adapter
 }
 
 // ErrNotLoggedIn is what a send says when nothing is stored for a target.
-var ErrNotLoggedIn = errors.New("not logged in: run `announcer login <target>`")
+var ErrNotLoggedIn = errors.New("not logged in: run `announcewright login <target>`")
 
 // HTTPError is a platform's refusal.
 type HTTPError struct {

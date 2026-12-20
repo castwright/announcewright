@@ -1,6 +1,6 @@
 # Build output
-/announcer
-/announcer.exe
+/announcewright
+/announcewright.exe
 /dist/
 *.test
 *.out
@@ -10,8 +10,8 @@ coverage.*
 go.work
 go.work.sum
 
-# # announcer keeps config.toml and history.jsonl in the OS config folder, not
-# here; these are only for a dev run with ANNOUNCER_CONFIG_DIR=.
+# # announcewright keeps config.toml and history.jsonl in the OS config folder, not
+# here; these are only for a dev run with ANNOUNCEWRIGHT_CONFIG_DIR=.
 config.toml
 history.jsonl
 

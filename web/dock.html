@@ -66,7 +66,7 @@ const MARK = { sent: "✓", failed: "✗", unknown: "?", skipped: "–" };
 let token = "", state = null, plan = null, picked = "", busy = false;
 
 async function api(path, body) {
-  const opts = { headers: { "X-Announcer-Token": token } };
+  const opts = { headers: { "X-Announcewright-Token": token } };
   if (body !== undefined) {
     opts.method = "POST";
     opts.headers["Content-Type"] = "application/json";
@@ -206,7 +206,7 @@ $("go").addEventListener("click", announce);
 (async () => {
   try {
     token = (await (await fetch("/api/dock/session")).json()).token;
-  } catch (e) { say("Can't reach announcer.", "error"); return; }
+  } catch (e) { say("Can't reach announcewright.", "error"); return; }
   await refresh();
   setInterval(() => { if (!busy) refresh(); }, 3000);
 })();

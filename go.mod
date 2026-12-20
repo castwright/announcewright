@@ -1,4 +1,4 @@
-module github.com/castwright/announcer
+module github.com/castwright/announcewright
 
 go 1.27
 

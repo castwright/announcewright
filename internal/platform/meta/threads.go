@@ -9,22 +9,22 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/castwright/announcer/internal/platform"
-	"github.com/castwright/announcer/internal/textcount"
+	"github.com/castwright/announcewright/internal/platform"
+	"github.com/castwright/announcewright/internal/textcount"
 )
 
 // ThreadsMax is a post's limit. Threads counts emoji by their UTF-8 bytes,
-// so announcer counts every character that way: it can only err short.
+// so announcewright counts every character that way: it can only err short.
 const ThreadsMax = 500
 
 // ThreadsMaxLinks is how many links one post may carry.
 const ThreadsMaxLinks = 5
 
-// ThreadsScopes let announcer read the profile and publish.
+// ThreadsScopes let announcewright read the profile and publish.
 const ThreadsScopes = "threads_basic,threads_content_publish"
 
 // refreshAfter is how old a Threads token has to be before Meta will
-// refresh it, and refreshWithin is when announcer starts trying.
+// refresh it, and refreshWithin is when announcewright starts trying.
 const (
 	refreshAfter  = 24 * time.Hour
 	refreshWithin = 45 * 24 * time.Hour
@@ -90,7 +90,7 @@ func (t *Threads) fresh(ctx context.Context) (threadsStored, error) {
 	}
 	now := t.Now()
 	if now.After(s.ExpiresAt) {
-		return s, fmt.Errorf("the Threads sign-in ran out on %s: run `announcer login %s` again", s.ExpiresAt.Format("2006-01-02"), t.deps.ID)
+		return s, fmt.Errorf("the Threads sign-in ran out on %s: run `announcewright login %s` again", s.ExpiresAt.Format("2006-01-02"), t.deps.ID)
 	}
 	if now.Sub(s.IssuedAt) < refreshAfter || s.ExpiresAt.Sub(now) > refreshWithin {
 		return s, nil
@@ -111,7 +111,7 @@ func (t *Threads) fresh(ctx context.Context) (threadsStored, error) {
 
 func (t *Threads) gone(err error) error {
 	if signInGone(err) {
-		return fmt.Errorf("Threads refused the stored sign-in (%w): run `announcer login %s` again", err, t.deps.ID)
+		return fmt.Errorf("Threads refused the stored sign-in (%w): run `announcewright login %s` again", err, t.deps.ID)
 	}
 	return err
 }
@@ -185,7 +185,7 @@ func (t *Threads) Check(ctx context.Context) platform.Health {
 	left := s.ExpiresAt.Sub(t.Now())
 	detail := "signed in as @" + me.Username + ", sign-in good for " + days(left)
 	if left < 7*24*time.Hour {
-		detail += ": refresh failed, run `announcer login " + t.deps.ID + "` soon"
+		detail += ": refresh failed, run `announcewright login " + t.deps.ID + "` soon"
 	}
 	return platform.Health{OK: true, Detail: detail}
 }

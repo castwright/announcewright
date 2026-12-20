@@ -21,7 +21,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/castwright/announcer/internal/castwright/castwrighttest"
+	"github.com/castwright/announcewright/internal/castwright/castwrighttest"
 )
 
 const pluginToken = "cw-test-token-never-printed-8e2a"
@@ -55,7 +55,7 @@ type plugin struct {
 	cancel context.CancelFunc
 }
 
-// startPlugin runs `announcer --castwright` as the engine would start it.
+// startPlugin runs `announcewright --castwright` as the engine would start it.
 func startPlugin(t *testing.T, h *harness, engine *castwrighttest.Engine) *plugin {
 	t.Helper()
 	tokenFile := filepath.Join(t.TempDir(), "token")
@@ -67,7 +67,7 @@ func startPlugin(t *testing.T, h *harness, engine *castwrighttest.Engine) *plugi
 		"CASTWRIGHT_API":               engine.URL,
 		"CASTWRIGHT_PLUGIN_TOKEN_FILE": tokenFile,
 		"CASTWRIGHT_PLUGIN_API":        "1",
-		"CASTWRIGHT_PLUGIN_ID":         "announcer",
+		"CASTWRIGHT_PLUGIN_ID":         "announcewright",
 	}
 	env.Getenv = func(k string) string { return vars[k] }
 	ctx, cancel := context.WithCancel(context.Background())
@@ -123,7 +123,7 @@ func (p *plugin) dock(method, path, body string) (int, string) {
 	return p.do(method, path, map[string]string{dockTokenHeader: p.token, "Content-Type": "application/json"}, body)
 }
 
-// action invokes one of announcer's actions the way the engine does.
+// action invokes one of announcewright's actions the way the engine does.
 func action(t *testing.T, engine *castwrighttest.Engine, conn *castwrighttest.Conn, id, name string, params any) string {
 	t.Helper()
 	conn.Event("plugin.action", map[string]any{"call_id": id, "action": name, "params": params, "timeout_ms": 5000})
@@ -211,7 +211,7 @@ func TestCastwrightPlugin(t *testing.T) {
 		Provides         struct{ Docks, Actions []string }
 	}
 	json.Unmarshal(engine.Calls()[0].Params, &hello)
-	if hello.ID != "announcer" || hello.API != "1" || hello.Version != "0.0.0-dev" || hello.BaseURL != p.base ||
+	if hello.ID != "announcewright" || hello.API != "1" || hello.Version != "0.0.0-dev" || hello.BaseURL != p.base ||
 		fmt.Sprint(hello.Provides.Docks) != "[dock]" || fmt.Sprint(hello.Provides.Actions) != "[announce.send announce.retry]" {
 		t.Errorf("hello = %s", engine.Calls()[0].Params)
 	}
@@ -362,7 +362,7 @@ func TestCastwrightPlugin(t *testing.T) {
 		t.Errorf("stale dock send: %d %s", code, body)
 	}
 
-	// Shutdown: managed, so announcer stops.
+	// Shutdown: managed, so announcewright stops.
 	conn.Event("plugin.shutdown", map[string]any{"reason": "engine-exit", "grace_ms": 2000})
 	select {
 	case err := <-p.done:
@@ -389,22 +389,22 @@ func TestCastwrightConformance(t *testing.T) {
 		t.Skip("CASTWRIGHT_PLUGIN_FAKE isn't set")
 	}
 	dir := t.TempDir()
-	bin := filepath.Join(dir, "bin", "announcer")
+	bin := filepath.Join(dir, "bin", "announcewright")
 	if out, err := exec.Command("go", "build", "-o", bin, ".").CombinedOutput(); err != nil {
 		t.Fatalf("build: %v\n%s", err, out)
 	}
-	plugin := filepath.Join(dir, "announcer")
+	plugin := filepath.Join(dir, "announcewright")
 	if err := os.CopyFS(plugin, os.DirFS("castwright")); err != nil {
 		t.Fatal(err)
 	}
 	b, _ := os.ReadFile(bin)
-	if err := os.WriteFile(filepath.Join(plugin, "announcer"), b, 0o755); err != nil {
+	if err := os.WriteFile(filepath.Join(plugin, "announcewright"), b, 0o755); err != nil {
 		t.Fatal(err)
 	}
 	// No config: the actions answer, but nothing can be sent, and no
 	// keyring is touched.
 	cmd := exec.Command(fake, plugin, "--expect", "live.get", "--expect", "stream-info.get")
-	cmd.Env = append(os.Environ(), "ANNOUNCER_CONFIG_DIR="+filepath.Join(dir, "config"))
+	cmd.Env = append(os.Environ(), "ANNOUNCEWRIGHT_CONFIG_DIR="+filepath.Join(dir, "config"))
 	out, err := cmd.CombinedOutput()
 	t.Logf("castwright-plugin-fake:\n%s", out)
 	if err != nil {

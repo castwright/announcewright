@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/castwright/announcer/internal/platform"
-	"github.com/castwright/announcer/internal/textcount"
+	"github.com/castwright/announcewright/internal/platform"
+	"github.com/castwright/announcewright/internal/textcount"
 )
 
 // Instagram's caption limits.
@@ -81,7 +81,7 @@ var errNotReady = errors.New("Instagram didn't finish with the picture in time")
 func (g *Instagram) Send(ctx context.Context, d platform.Draft) platform.Result {
 	s, err := g.load()
 	if err == nil && s.IGID == "" {
-		err = fmt.Errorf("the keyring entry for %s has no Instagram account: run `announcer login %s` again", g.deps.ID, g.deps.ID)
+		err = fmt.Errorf("the keyring entry for %s has no Instagram account: run `announcewright login %s` again", g.deps.ID, g.deps.ID)
 	}
 	if err != nil {
 		return platform.Outcome(platform.NeverSent{Err: err})

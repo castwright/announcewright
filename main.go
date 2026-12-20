@@ -1,6 +1,6 @@
-// announcer sends one go-live message to every platform at once.
+// announcewright sends one go-live message to every platform at once.
 //
-// See README.md, or `announcer help`.
+// See README.md, or `announcewright help`.
 package main
 
 import (
@@ -12,14 +12,14 @@ import (
 
 	"golang.org/x/term"
 
-	"github.com/castwright/announcer/internal/config"
-	"github.com/castwright/announcer/internal/platform"
-	"github.com/castwright/announcer/internal/platform/bluesky"
-	"github.com/castwright/announcer/internal/platform/discord"
-	"github.com/castwright/announcer/internal/platform/meta"
-	"github.com/castwright/announcer/internal/platform/twitch"
-	"github.com/castwright/announcer/internal/platform/youtube"
-	"github.com/castwright/announcer/internal/secrets"
+	"github.com/castwright/announcewright/internal/config"
+	"github.com/castwright/announcewright/internal/platform"
+	"github.com/castwright/announcewright/internal/platform/bluesky"
+	"github.com/castwright/announcewright/internal/platform/discord"
+	"github.com/castwright/announcewright/internal/platform/meta"
+	"github.com/castwright/announcewright/internal/platform/twitch"
+	"github.com/castwright/announcewright/internal/platform/youtube"
+	"github.com/castwright/announcewright/internal/secrets"
 )
 
 // version is set at release time with -ldflags "-X main.version=…".

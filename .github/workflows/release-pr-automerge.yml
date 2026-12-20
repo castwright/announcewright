@@ -10,7 +10,7 @@ on:
   workflow_run:
     workflows: [CI]
     types: [completed]
-    branches: [release-please--branches--main--components--announcer]
+    branches: [release-please--branches--main--components--announcewright]
 
 permissions:
   contents: read

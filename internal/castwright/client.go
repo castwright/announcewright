@@ -11,7 +11,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/castwright/announcer/internal/ws"
+	"github.com/castwright/announcewright/internal/ws"
 )
 
 // Error is an error answer: an action's, or the engine's to a call.
@@ -22,13 +22,13 @@ type Error struct {
 
 func (e *Error) Error() string { return fmt.Sprintf("%d: %s", e.Code, e.Message) }
 
-// Host is announcer, as the adapter drives it.
+// Host is announcewright, as the adapter drives it.
 type Host interface {
 	// Connected says whether the engine is there.
 	Connected(on bool)
 	// Stream is the engine's latest live state and stream info.
 	Stream(s Stream)
-	// Action runs one of the actions announcer offers. It has to answer
+	// Action runs one of the actions announcewright offers. It has to answer
 	// within the engine's 5 s, so slow work goes on in the background.
 	Action(ctx context.Context, action string, params json.RawMessage) (any, *Error)
 }
@@ -44,7 +44,7 @@ type Options struct {
 	Host    Host
 
 	Log      func(string) // stderr: the engine's plugin log. Never given a token.
-	Shutdown func()       // managed: stop announcer
+	Shutdown func()       // managed: stop announcewright
 
 	// Test seams. Zero values are the real ones.
 	Backoff func(attempt int) time.Duration
@@ -107,7 +107,7 @@ func backoff(attempt int) time.Duration {
 type shutdownError struct{ reason string }
 
 func (e *shutdownError) Error() string {
-	return "Castwright asked announcer to stop (" + e.reason + ")"
+	return "Castwright asked announcewright to stop (" + e.reason + ")"
 }
 
 type helloError struct {
@@ -145,7 +145,7 @@ func (a *Adapter) run(ctx context.Context) {
 		case errors.As(err, &he) && he.Code == http.StatusConflict && !a.reduced.Load() &&
 			(strings.Contains(he.Message, "grant") || strings.Contains(he.Message, "without")):
 			a.reduced.Store(true)
-			a.opts.Log(he.Error() + ". Trying again without the dock and actions: grant announcer state:read, actions:provide and docks:provide in the plugin manager.")
+			a.opts.Log(he.Error() + ". Trying again without the dock and actions: grant announcewright state:read, actions:provide and docks:provide in the plugin manager.")
 			lastProblem = he.Error()
 		case err != nil:
 			if msg := err.Error(); msg != lastProblem {
@@ -409,7 +409,7 @@ func (a *Adapter) read(ctx context.Context, conn *ws.Conn, poke func()) error {
 		case f.Event == "plugin.action":
 			go a.action(ctx, f.Data)
 		}
-		// Anything else is from a later v1, or not for announcer.
+		// Anything else is from a later v1, or not for announcewright.
 	}
 }
 
@@ -479,7 +479,7 @@ func (a *Adapter) runSafely(ctx context.Context, c actionCall) (result any, fail
 	defer func() {
 		if v := recover(); v != nil {
 			a.opts.Log(fmt.Sprintf("castwright: %s panicked: %v", c.Action, v))
-			result, failed = nil, &Error{Code: 500, Message: "announcer failed to run " + c.Action}
+			result, failed = nil, &Error{Code: 500, Message: "announcewright failed to run " + c.Action}
 		}
 	}()
 	actx, cancel := context.WithTimeout(ctx, 4*time.Second)
