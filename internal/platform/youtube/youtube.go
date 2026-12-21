@@ -386,13 +386,23 @@ func (a *Adapter) LoginInteractive(ctx context.Context, clientSecret string, sho
 		} else {
 			io.WriteString(w, "<p>Signed in. You can close this tab and go back to Announcewright.</p>")
 		}
+		// The page has to reach the browser before the code is handed over:
+		// login returns at once and stops this server.
+		if f, ok := w.(http.Flusher); ok {
+			f.Flush()
+		}
 		select {
 		case got <- a:
 		default:
 		}
 	})}
 	go srv.Serve(ln)
-	defer srv.Close()
+	// Shutdown, not Close: a handler mid-reply finishes it.
+	defer func() {
+		c, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		defer cancel()
+		srv.Shutdown(c)
+	}()
 
 	auth := a.AuthURL + "?" + url.Values{
 		"client_id":             {a.deps.Target.ClientID},
