@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.8.0](https://github.com/castwright/announcewright/compare/v0.7.0...v0.8.0) (2026-12-21)
+
+
+### Features
+
+* **threads:** ask for threads_delete at sign-in ([1c4fbee](https://github.com/castwright/announcewright/commit/1c4fbeec849084288468be0e46e596fe5c772474))
+* **threads:** ask for threads_delete at sign-in ([d982fb8](https://github.com/castwright/announcewright/commit/d982fb8e9e2143dbd8360ae1a2d967fc9945ddec))
+
+
+### Bug Fixes
+
+* **login:** finish the signed-in page before the sign-in server stops ([58fa197](https://github.com/castwright/announcewright/commit/58fa197e2fac581f5fb087b4e29ec6a7268ec6f5))
+
 ## [0.7.0](https://github.com/castwright/announcer/compare/v0.6.1...v0.7.0) (2026-12-20)
 
 
