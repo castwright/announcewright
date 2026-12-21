@@ -20,8 +20,9 @@ const ThreadsMax = 500
 // ThreadsMaxLinks is how many links one post may carry.
 const ThreadsMaxLinks = 5
 
-// ThreadsScopes let announcewright read the profile and publish.
-const ThreadsScopes = "threads_basic,threads_content_publish"
+// ThreadsScopes let announcewright read the profile, publish, and delete
+// what it published (a test post, a wrong one).
+const ThreadsScopes = "threads_basic,threads_content_publish,threads_delete"
 
 // refreshAfter is how old a Threads token has to be before Meta will
 // refresh it, and refreshWithin is when announcewright starts trying.

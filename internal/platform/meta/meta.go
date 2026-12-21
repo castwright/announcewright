@@ -173,13 +173,23 @@ func catch(ctx context.Context, ln net.Listener, state string) (string, error) {
 		} else {
 			io.WriteString(w, "<p>Signed in. You can close this tab and go back to Announcewright.</p>")
 		}
+		// The page has to reach the browser before the code is handed over:
+		// login returns at once and stops this server.
+		if f, ok := w.(http.Flusher); ok {
+			f.Flush()
+		}
 		select {
 		case got <- answer{code, err}:
 		default:
 		}
 	})}
 	go srv.Serve(ln)
-	defer srv.Close()
+	// Shutdown, not Close: a handler mid-reply finishes it.
+	defer func() {
+		c, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		defer cancel()
+		srv.Shutdown(c)
+	}()
 	select {
 	case <-ctx.Done():
 		return "", ctx.Err()
