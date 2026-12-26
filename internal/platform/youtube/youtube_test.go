@@ -28,6 +28,7 @@ type fakeGoogle struct {
 	revoked   bool
 	live      bool
 	posted    []map[string]any
+	apiCalls  int // to the YouTube API, which cost quota
 }
 
 func (f *fakeGoogle) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -35,6 +36,9 @@ func (f *fakeGoogle) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	defer f.mu.Unlock()
 	r.ParseForm()
 	bearer := "Bearer at" + string(rune('0'+f.access))
+	if strings.HasPrefix(r.URL.Path, "/yt/") {
+		f.apiCalls++
+	}
 	switch r.URL.Path {
 	case "/token":
 		if r.Form.Get("client_id") != "cid" || r.Form.Get("client_secret") != "csecret" {
@@ -156,9 +160,6 @@ func TestLoginAndSendWhileLive(t *testing.T) {
 	if r := a.Send(context.Background(), platform.Draft{Text: "x"}); r.State != platform.Failed || !strings.Contains(r.Error, "only exists while") {
 		t.Errorf("send while offline = %+v", r)
 	}
-	if h := a.Check(context.Background()); !h.OK || h.Detail != "signed in as IamMrCupp, not live now" {
-		t.Errorf("Check = %+v", h)
-	}
 	f.live = true
 	r := a.Send(context.Background(), platform.Draft{Text: "Live now:\nfixing a G11"})
 	if r.State != platform.Sent || r.ID != "msg1" || r.URL != "https://www.youtube.com/watch?v=vid1" {
@@ -222,5 +223,25 @@ func TestRender(t *testing.T) {
 	}
 	if d := a.Render(platform.Draft{Text: strings.Repeat("a", 201)}); !d.Blocked() {
 		t.Error("201 should block")
+	}
+}
+
+// Opening the page checks every target, live or not, so a check can't cost quota.
+func TestCheckNeverCallsTheAPI(t *testing.T) {
+	a, f, _, _ := setup(t)
+	login(t, a, f)
+	f.apiCalls = 0 // signing in asks once whose channel it is
+	for _, live := range []bool{false, true} {
+		f.live = live
+		if h := a.Check(context.Background()); !h.OK || h.Detail != "signed in as IamMrCupp" {
+			t.Errorf("live %v: Check = %+v", live, h)
+		}
+	}
+	f.revoked = true // while the access token we hold still looks good
+	if h := a.Check(context.Background()); h.OK || !strings.Contains(h.Detail, "announcewright login youtube") {
+		t.Errorf("revoked: Check = %+v", h)
+	}
+	if f.apiCalls != 0 {
+		t.Errorf("checking made %d YouTube API calls, want none", f.apiCalls)
 	}
 }
