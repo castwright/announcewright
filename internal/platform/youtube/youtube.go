@@ -319,26 +319,16 @@ func (a *Adapter) Send(ctx context.Context, d platform.Draft) platform.Result {
 	return res
 }
 
-// Check refreshes the sign-in and says whose channel it is and whether it's live.
+// Check renews the sign-in and says whose channel it is. That's Google's
+// sign-in server, which costs no quota. It never asks the YouTube API: opening
+// the page checks every target, and off air that spent the day's allowance on
+// nothing.
 func (a *Adapter) Check(ctx context.Context) platform.Health {
-	var detail string
-	err := a.authed(ctx, func(s stored) error {
-		detail = "signed in as " + s.Channel
-		_, err := a.live(ctx, s.Access)
-		switch {
-		case errors.Is(err, ErrNotLive):
-			detail += ", not live now"
-		case err != nil:
-			return err
-		default:
-			detail += ", live now"
-		}
-		return nil
-	})
+	s, err := a.fresh(ctx, true)
 	if err != nil {
 		return platform.Health{Detail: platform.Redact(err.Error())}
 	}
-	return platform.Health{OK: true, Detail: detail}
+	return platform.Health{OK: true, Detail: "signed in as " + s.Channel}
 }
 
 // Login needs the browser: see LoginInteractive.
