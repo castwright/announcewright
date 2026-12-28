@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.1](https://github.com/castwright/announcewright/compare/v0.8.0...v0.8.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **youtube:** check the sign-in without spending API quota ([17910ad](https://github.com/castwright/announcewright/commit/17910ad0b3f14c031e4aaf6693da77960b08b1b5))
+
 ## [0.8.0](https://github.com/castwright/announcewright/compare/v0.7.0...v0.8.0) (2026-12-21)
 
 
