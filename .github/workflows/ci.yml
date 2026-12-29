@@ -56,7 +56,25 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-24.04-arm, windows-11-arm]
+        os: [windows-latest, ubuntu-24.04-arm, windows-11-arm]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: go test ./...
+
+  # Macs are scarce, so the Mac jobs run on PRs only, and a newer push to the PR
+  # takes the older run's place. The release PR is main plus the version bump,
+  # so its run is the one that tests merged changes together. The name is the
+  # one the ruleset requires.
+  go-macos:
+    name: go-other-os (macos-latest)
+    if: github.event_name == 'pull_request'
+    concurrency:
+      group: go-macos-${{ github.ref }}
+      cancel-in-progress: true
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
@@ -120,6 +138,10 @@ jobs:
   # the keychain, codesign and checks before a release relies on them.
   # Notarization needs Apple and the real secrets, so it isn't covered.
   sign-dry-run:
+    if: github.event_name == 'pull_request'
+    concurrency:
+      group: sign-dry-run-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: macos-latest
     timeout-minutes: 15
     steps:
