@@ -235,6 +235,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read # an earlier attempt that already posted means no second post
     steps:
       - uses: actions/checkout@v7
       - name: Announce the release
