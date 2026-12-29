@@ -223,3 +223,24 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "$TAG" dist/* --clobber --repo "$GITHUB_REPOSITORY"
+
+  # Last, so the link never leads to a release with nothing on it. Its own job,
+  # so a problem at Discord can't touch the release, and "Re-run failed jobs"
+  # announces it without building anything again. Only real releases: a manual
+  # rebuild isn't announced. discord-check.yml checks the webhook by hand.
+  announce:
+    name: Announce on Discord
+    needs: publish
+    if: ${{ !cancelled() && needs.publish.result == 'success' && github.event_name == 'release' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - name: Announce the release
+        env:
+          DISCORD_RELEASES_WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ANNOUNCE_NAME: Announcewright
+        run: .github/scripts/announce-discord.sh post "$TAG"

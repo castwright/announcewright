@@ -41,6 +41,15 @@ jobs:
   # The same tests on the other systems and CPUs the binary ships for: the
   # keyring, file modes and paths differ by system. Tests never touch the
   # real keyring (go-keyring's mock, or an in-memory store).
+  # The Discord release announcement, with stand-ins for curl and gh: no
+  # webhook, no secrets, no network.
+  release-scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: shellcheck .github/scripts/announce-discord.sh .github/scripts/test-announce-discord.sh
+      - run: .github/scripts/test-announce-discord.sh
+
   go-other-os:
     runs-on: ${{ matrix.os }}
     strategy:
