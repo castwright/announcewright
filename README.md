@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logos/icon.svg" alt="Announcewright" width="128">
+</p>
+
 # Announcewright
 
 [![License: MIT](https://img.shields.io/github/license/castwright/announcewright)](LICENSE)
